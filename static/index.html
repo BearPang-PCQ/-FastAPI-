@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>学生图书管理系统</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <!-- 登录页面 -->
+    <div id="loginPage" class="page">
+        <div class="login-container">
+            <div class="login-card">
+                <h1><i class="fas fa-book"></i> 图书管理系统</h1>
+                <form id="loginForm">
+                    <div class="form-group">
+                        <label for="username">用户名</label>
+                        <input type="text" id="username" name="username" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="password">密码</label>
+                        <input type="password" id="password" name="password" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-sign-in-alt"></i> 登录
+                    </button>
+                </form>
+                <div style="margin-top: 1rem; text-align: center;">
+                    <button id="openRegisterBtn" class="btn btn-outline btn-sm">
+                        <i class="fas fa-user-plus"></i> 没有账户？注册
+                    </button>
+                </div>
+                <div class="login-info">
+                    <p>测试账户：</p>
+                    <p>管理员：admin / admin123</p>
+                    <p>学生：student001 / student123</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 主应用页面 -->
+    <div id="mainPage" class="page" style="display: none;">
+        <!-- 顶部导航栏 -->
+        <nav class="navbar">
+            <div class="nav-brand">
+                <i class="fas fa-book"></i> 图书管理系统
+            </div>
+            <div class="nav-menu">
+                <button class="nav-btn active" data-page="dashboard">
+                    <i class="fas fa-tachometer-alt"></i> 首页
+                </button>
+                <button class="nav-btn" data-page="books">
+                    <i class="fas fa-book"></i> 图书管理
+                </button>
+                <button class="nav-btn" data-page="borrows">
+                    <i class="fas fa-exchange-alt"></i> 借阅管理
+                </button>
+                <button class="nav-btn" data-page="search">
+                    <i class="fas fa-search"></i> 搜索图书
+                </button>
+                <button class="nav-btn" data-page="statistics">
+                    <i class="fas fa-chart-bar"></i> 统计报表
+                </button>
+            </div>
+            <div class="nav-user">
+                <button id="themeToggle" class="btn btn-outline btn-sm" title="切换主题">
+                    <i class="fas fa-moon"></i>
+                </button>
+                <span id="userInfo"></span>
+                <button id="logoutBtn" class="btn btn-outline">
+                    <i class="fas fa-sign-out-alt"></i> 退出
+                </button>
+            </div>
+        </nav>
+
+        <!-- 主要内容区域 -->
+        <main class="main-content">
+            <!-- 首页 -->
+            <div id="dashboard" class="content-page active">
+                <h2>系统概览</h2>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <i class="fas fa-book"></i>
+                        <div>
+                            <h3 id="totalBooks">-</h3>
+                            <p>总图书数</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <i class="fas fa-users"></i>
+                        <div>
+                            <h3 id="totalUsers">-</h3>
+                            <p>总用户数</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <i class="fas fa-exchange-alt"></i>
+                        <div>
+                            <h3 id="totalBorrows">-</h3>
+                            <p>总借阅数</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <div>
+                            <h3 id="overdueBooks">-</h3>
+                            <p>逾期图书</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="recent-section">
+                    <h3>最近借阅</h3>
+                    <div id="recentBorrows" class="table-container">
+                        <p>加载中...</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 图书管理页面 -->
+            <div id="books" class="content-page">
+                <div class="page-header">
+                    <h2>图书管理</h2>
+                    <button id="addBookBtn" class="btn btn-primary">
+                        <i class="fas fa-plus"></i> 添加图书
+                    </button>
+                </div>
+                <div class="filters">
+                    <input type="text" id="bookSearch" placeholder="搜索图书..." class="search-input">
+                    <select id="categoryFilter" class="filter-select">
+                        <option value="">所有分类</option>
+                    </select>
+                </div>
+                <div class="table-container">
+                    <table id="booksTable">
+                        <thead>
+                            <tr>
+                                <th>书名</th>
+                                <th>作者</th>
+                                <th>分类</th>
+                                <th>ISBN</th>
+                                <th>库存</th>
+                                <th>可借</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="booksTableBody">
+                            <tr>
+                                <td colspan="7">加载中...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 借阅管理页面 -->
+            <div id="borrows" class="content-page">
+                <div class="page-header">
+                    <h2>借阅管理</h2>
+                    <div class="tab-buttons">
+                        <button class="tab-btn active" data-tab="my-borrows">我的借阅</button>
+                        <button class="tab-btn" data-tab="all-borrows">所有借阅</button>
+                    </div>
+                </div>
+                <div class="table-container">
+                    <table id="borrowsTable">
+                        <thead>
+                            <tr>
+                                <th>图书</th>
+                                <th>借阅人</th>
+                                <th>借阅日期</th>
+                                <th>应还日期</th>
+                                <th>状态</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="borrowsTableBody">
+                            <tr>
+                                <td colspan="6">加载中...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 搜索页面 -->
+            <div id="search" class="content-page">
+                <h2>搜索图书</h2>
+                <div class="search-form">
+                    <div class="search-group">
+                        <input type="text" id="searchKeyword" placeholder="输入关键词..." class="search-input">
+                        <select id="searchType" class="filter-select">
+                            <option value="title">按书名</option>
+                            <option value="author">按作者</option>
+                            <option value="isbn">按ISBN</option>
+                            <option value="category">按分类</option>
+                        </select>
+                        <button id="searchBtn" class="btn btn-primary">
+                            <i class="fas fa-search"></i> 搜索
+                        </button>
+                    </div>
+                </div>
+                <div id="searchResults" class="search-results">
+                    <p>请输入关键词开始搜索</p>
+                </div>
+            </div>
+
+            <!-- 统计页面 -->
+            <div id="statistics" class="content-page">
+                <h2>统计报表</h2>
+                <div class="stats-section">
+                    <h3>借阅排行榜</h3>
+                    <div id="borrowRanking" class="table-container">
+                        <p>加载中...</p>
+                    </div>
+                </div>
+                <div class="stats-section">
+                    <h3>分类统计</h3>
+                    <div id="categoryStats" class="table-container">
+                        <p>加载中...</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- 添加图书模态框 -->
+    <div id="addBookModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>添加图书</h3>
+                <button class="close-btn">&times;</button>
+            </div>
+            <form id="addBookForm">
+                <div class="form-group">
+                    <label for="bookTitle">书名</label>
+                    <input type="text" id="bookTitle" name="title" required>
+                </div>
+                <div class="form-group">
+                    <label for="bookAuthor">作者</label>
+                    <input type="text" id="bookAuthor" name="author" required>
+                </div>
+                <div class="form-group">
+                    <label for="bookIsbn">ISBN</label>
+                    <input type="text" id="bookIsbn" name="isbn" required>
+                </div>
+                <div class="form-group">
+                    <label for="bookCategory">分类</label>
+                    <input type="text" id="bookCategory" name="category">
+                </div>
+                <div class="form-group">
+                    <label for="bookPublisher">出版社</label>
+                    <input type="text" id="bookPublisher" name="publisher">
+                </div>
+                <div class="form-group">
+                    <label for="bookCopies">册数</label>
+                    <input type="number" id="bookCopies" name="total_copies" value="1" min="1">
+                </div>
+                <div class="form-group">
+                    <label for="bookDescription">描述</label>
+                    <textarea id="bookDescription" name="description" rows="3"></textarea>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" id="cancelAddBook">取消</button>
+                    <button type="submit" class="btn btn-primary">添加</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 消息提示 -->
+    <div id="message" class="message"></div>
+
+    <!-- 注册模态框 -->
+    <div id="registerModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>学生注册</h3>
+                <button class="close-btn" id="closeRegisterModal">&times;</button>
+            </div>
+            <form id="registerForm">
+                <div class="form-group">
+                    <label for="reg_username">用户名</label>
+                    <input type="text" id="reg_username" name="username" required>
+                </div>
+                <div class="form-group">
+                    <label for="reg_full_name">姓名</label>
+                    <input type="text" id="reg_full_name" name="full_name" required>
+                </div>
+                <div class="form-group">
+                    <label for="reg_email">邮箱</label>
+                    <input type="email" id="reg_email" name="email" required>
+                </div>
+                <div class="form-group">
+                    <label for="reg_student_id">学号（可选）</label>
+                    <input type="text" id="reg_student_id" name="student_id" placeholder="如：20231234">
+                </div>
+                <div class="form-group">
+                    <label for="reg_password">密码</label>
+                    <input type="password" id="reg_password" name="password" required>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" id="cancelRegister">取消</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-user-plus"></i> 注册
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="/static/js/api.js"></script>
+    <script src="/static/js/app.js"></script>
+</body>
+</html>
